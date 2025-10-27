@@ -297,15 +297,18 @@ const AdminDashboard = () => {
         {/* Tabs */}
         <div className="glass-card rounded-3xl p-6 animate-fade-in">
           <Tabs defaultValue="pending" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 mb-6 bg-gray-100 p-1 rounded-xl">
+            <TabsList className="grid w-full grid-cols-4 mb-6 bg-gray-100 p-1 rounded-xl">
               <TabsTrigger value="pending" className="rounded-lg data-[state=active]:bg-white" data-testid="pending-tab">
                 Pendientes ({pendingReservations.length})
               </TabsTrigger>
               <TabsTrigger value="all" className="rounded-lg data-[state=active]:bg-white" data-testid="all-tab">
-                Todas ({reservations.length})
+                Actuales ({currentReservations.length})
+              </TabsTrigger>
+              <TabsTrigger value="history" className="rounded-lg data-[state=active]:bg-white" data-testid="history-tab">
+                Historial ({historyReservations.length})
               </TabsTrigger>
               <TabsTrigger value="settings" className="rounded-lg data-[state=active]:bg-white" data-testid="settings-tab">
-                Configuración
+                Config
               </TabsTrigger>
             </TabsList>
 
@@ -323,15 +326,39 @@ const AdminDashboard = () => {
             </TabsContent>
 
             <TabsContent value="all" className="space-y-3 max-h-[600px] overflow-y-auto">
-              {reservations.length === 0 ? (
+              {currentReservations.length === 0 ? (
                 <div className="text-center py-12">
                   <CalendarDays className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-500">No hay reservas aún</p>
+                  <p className="text-gray-500">No hay reservas actuales</p>
                 </div>
               ) : (
-                reservations.map(reservation => (
-                  <ReservationCard key={reservation.id} reservation={reservation} />
-                ))
+                <>
+                  <p className="text-sm text-gray-600 mb-3">
+                    Mostrando reservas futuras ordenadas por fecha (más próxima primero)
+                  </p>
+                  {currentReservations.map(reservation => (
+                    <ReservationCard key={reservation.id} reservation={reservation} />
+                  ))}
+                </>
+              )}
+            </TabsContent>
+
+            <TabsContent value="history" className="space-y-3 max-h-[600px] overflow-y-auto">
+              {historyReservations.length === 0 ? (
+                <div className="text-center py-12">
+                  <CalendarDays className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                  <p className="text-gray-500">No hay reservas en el historial</p>
+                  <p className="text-xs text-gray-400 mt-2">Las reservas aprobadas pasadas aparecerán aquí</p>
+                </div>
+              ) : (
+                <>
+                  <p className="text-sm text-gray-600 mb-3">
+                    Historial de reservas aprobadas pasadas
+                  </p>
+                  {historyReservations.map(reservation => (
+                    <ReservationCard key={reservation.id} reservation={reservation} />
+                  ))}
+                </>
               )}
             </TabsContent>
 
