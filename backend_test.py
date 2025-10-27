@@ -238,7 +238,7 @@ class VenueBookingAPITester:
             return False
         
         # Create a new reservation to reject
-        day_after_tomorrow = (date.today() + timedelta(days=2)).strftime('%Y-%m-%d')
+        day_after_tomorrow = (date.today() + timedelta(days=3)).strftime('%Y-%m-%d')
         success, response = self.run_test(
             "Create reservation for rejection test",
             "POST",
