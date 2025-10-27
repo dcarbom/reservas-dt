@@ -153,7 +153,7 @@ async def update_admin_settings(settings: AdminSettings, admin: dict = Depends(g
     return {"message": "Settings updated successfully", "email": settings.email}
 
 # Reservation routes
-@api_router.post("/reservations", response_model=ReservationModel)
+@api_router.post("/reservations", response_model=ReservationModel, status_code=status.HTTP_201_CREATED)
 async def create_reservation(reservation: ReservationCreate):
     # Check if date already has an approved reservation
     existing = await db.reservations.find_one({
