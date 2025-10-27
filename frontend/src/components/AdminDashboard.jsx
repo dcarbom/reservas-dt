@@ -89,6 +89,28 @@ const AdminDashboard = () => {
     }
   };
 
+  const confirmDelete = (reservation) => {
+    setReservationToDelete(reservation);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!reservationToDelete) return;
+
+    try {
+      const token = localStorage.getItem('admin_token');
+      await axios.delete(`${API}/reservations/${reservationToDelete.id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Reserva eliminada');
+      setDeleteDialogOpen(false);
+      setReservationToDelete(null);
+      fetchReservations();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Error al eliminar');
+    }
+  };
+
   const handleUpdateEmail = async (e) => {
     e.preventDefault();
     setLoading(true);
