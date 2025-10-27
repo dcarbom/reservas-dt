@@ -7,9 +7,19 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
-import { LogOut, CheckCircle, XCircle, Clock, Mail, Settings, CalendarDays, User } from 'lucide-react';
-import { format } from 'date-fns';
+import { LogOut, CheckCircle, XCircle, Clock, Mail, Settings, CalendarDays, User, Trash2 } from 'lucide-react';
+import { format, isPast, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const AdminDashboard = () => {
   const [reservations, setReservations] = useState([]);
