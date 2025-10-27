@@ -166,7 +166,7 @@ const AdminDashboard = () => {
   const approvedReservations = reservations.filter(r => r.status === 'approved');
   const rejectedReservations = reservations.filter(r => r.status === 'rejected');
 
-  const ReservationCard = ({ reservation }) => {
+  const ReservationCard = ({ reservation, showDelete = true }) => {
     const statusConfig = {
       pending: { icon: Clock, color: 'text-yellow-700', bg: 'bg-yellow-50', border: 'border-yellow-200' },
       approved: { icon: CheckCircle, color: 'text-green-700', bg: 'bg-green-50', border: 'border-green-200' },
@@ -186,7 +186,7 @@ const AdminDashboard = () => {
             <div>
               <h4 className="font-semibold text-gray-800">{reservation.customer_name}</h4>
               <p className="text-sm text-gray-600">
-                {format(new Date(reservation.reservation_date), "d 'de' MMMM, yyyy", { locale: es })}
+                {format(parseISO(reservation.reservation_date), "d 'de' MMMM, yyyy", { locale: es })}
               </p>
             </div>
           </div>
@@ -199,27 +199,40 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        {reservation.status === 'pending' && (
-          <div className="flex gap-2 mt-3">
+        <div className="flex gap-2 mt-3">
+          {reservation.status === 'pending' && (
+            <>
+              <Button
+                onClick={() => handleApprove(reservation.id)}
+                className="flex-1 h-10 rounded-xl bg-green-600 hover:bg-green-700"
+                data-testid={`approve-btn-${reservation.id}`}
+              >
+                <CheckCircle className="w-4 h-4 mr-2" />
+                Aprobar
+              </Button>
+              <Button
+                onClick={() => handleReject(reservation.id)}
+                variant="outline"
+                className="flex-1 h-10 rounded-xl border-2 border-red-300 text-red-700 hover:bg-red-50"
+                data-testid={`reject-btn-${reservation.id}`}
+              >
+                <XCircle className="w-4 h-4 mr-2" />
+                Rechazar
+              </Button>
+            </>
+          )}
+          {showDelete && (
             <Button
-              onClick={() => handleApprove(reservation.id)}
-              className="flex-1 h-10 rounded-xl bg-green-600 hover:bg-green-700"
-              data-testid={`approve-btn-${reservation.id}`}
-            >
-              <CheckCircle className="w-4 h-4 mr-2" />
-              Aprobar
-            </Button>
-            <Button
-              onClick={() => handleReject(reservation.id)}
+              onClick={() => confirmDelete(reservation)}
               variant="outline"
-              className="flex-1 h-10 rounded-xl border-2 border-red-300 text-red-700 hover:bg-red-50"
-              data-testid={`reject-btn-${reservation.id}`}
+              className={`${reservation.status === 'pending' ? 'w-10' : 'flex-1'} h-10 rounded-xl border-2 border-gray-300 text-gray-700 hover:bg-gray-100`}
+              data-testid={`delete-btn-${reservation.id}`}
             >
-              <XCircle className="w-4 h-4 mr-2" />
-              Rechazar
+              <Trash2 className="w-4 h-4" />
+              {reservation.status !== 'pending' && <span className="ml-2">Eliminar</span>}
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     );
   };
