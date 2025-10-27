@@ -269,7 +269,10 @@ class VenueBookingAPITester:
 
     def test_past_date_reservation(self):
         """Test creating reservation for past date (should fail)"""
-        far_future = (date.today() + timedelta(days=10)).strftime('%Y-%m-%d')
+        # Use a very unique date to avoid conflicts
+        import time
+        unique_days = int(time.time()) % 50 + 50  # Between 50-99 days from now
+        far_future = (date.today() + timedelta(days=unique_days)).strftime('%Y-%m-%d')
         
         # Test with a far future date to avoid conflicts
         success, response = self.run_test(
