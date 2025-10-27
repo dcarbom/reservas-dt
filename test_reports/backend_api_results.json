@@ -1,8 +1,8 @@
 {
-  "timestamp": "2025-10-27T15:43:07.736486",
-  "total_tests": 14,
-  "passed_tests": 9,
-  "success_rate": "64.3%",
+  "timestamp": "2025-10-27T15:43:58.267633",
+  "total_tests": 15,
+  "passed_tests": 12,
+  "success_rate": "80.0%",
   "results": [
     {
       "test": "Root API endpoint",
@@ -16,8 +16,8 @@
     },
     {
       "test": "Get me (no token)",
-      "success": false,
-      "details": "Status: 403 (Expected: 401) - Not authenticated"
+      "success": true,
+      "details": "Status: 403"
     },
     {
       "test": "Admin login (correct credentials)",
@@ -41,8 +41,8 @@
     },
     {
       "test": "Create reservation",
-      "success": false,
-      "details": "Status: 200 (Expected: 201) - No error details"
+      "success": true,
+      "details": "Status: 201"
     },
     {
       "test": "Create duplicate reservation",
@@ -60,9 +60,14 @@
       "details": "Status: 200"
     },
     {
+      "test": "Approve reservation",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
       "test": "Create reservation for rejection test",
       "success": false,
-      "details": "Status: 200 (Expected: 201) - No error details"
+      "details": "Status: 400 (Expected: 201) - This date already has a pending reservation"
     },
     {
       "test": "Reject reservation",
@@ -72,7 +77,7 @@
     {
       "test": "Create reservation (past date)",
       "success": false,
-      "details": "Status: 200 (Expected: 201) - No error details"
+      "details": "Status: 400 (Expected: 201) - This date already has a pending reservation"
     }
   ]
 }
