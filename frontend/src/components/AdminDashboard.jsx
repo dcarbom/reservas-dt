@@ -25,6 +25,8 @@ const AdminDashboard = () => {
   const [reservations, setReservations] = useState([]);
   const [adminEmail, setAdminEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [reservationToDelete, setReservationToDelete] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
