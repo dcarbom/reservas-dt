@@ -1,0 +1,78 @@
+{
+  "timestamp": "2025-10-27T15:43:07.736486",
+  "total_tests": 14,
+  "passed_tests": 9,
+  "success_rate": "64.3%",
+  "results": [
+    {
+      "test": "Root API endpoint",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Admin login (wrong credentials)",
+      "success": true,
+      "details": "Status: 401"
+    },
+    {
+      "test": "Get me (no token)",
+      "success": false,
+      "details": "Status: 403 (Expected: 401) - Not authenticated"
+    },
+    {
+      "test": "Admin login (correct credentials)",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get me (with token)",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get admin settings",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Update admin settings",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Create reservation",
+      "success": false,
+      "details": "Status: 200 (Expected: 201) - No error details"
+    },
+    {
+      "test": "Create duplicate reservation",
+      "success": true,
+      "details": "Status: 400"
+    },
+    {
+      "test": "Get reservations",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get calendar (2025/10)",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Create reservation for rejection test",
+      "success": false,
+      "details": "Status: 200 (Expected: 201) - No error details"
+    },
+    {
+      "test": "Reject reservation",
+      "success": false,
+      "details": "Could not create reservation for rejection test"
+    },
+    {
+      "test": "Create reservation (past date)",
+      "success": false,
+      "details": "Status: 200 (Expected: 201) - No error details"
+    }
+  ]
+}
