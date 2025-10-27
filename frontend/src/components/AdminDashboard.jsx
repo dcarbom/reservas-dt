@@ -420,6 +420,35 @@ const AdminDashboard = () => {
           </a>
         </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar reserva?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {reservationToDelete && (
+                <>
+                  Esta acción eliminará la reserva de <strong>{reservationToDelete.customer_name}</strong> para
+                  el {format(parseISO(reservationToDelete.reservation_date), "d 'de' MMMM, yyyy", { locale: es })}.
+                  <br /><br />
+                  La fecha quedará disponible nuevamente para reservas.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="cancel-delete-btn">Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-red-600 hover:bg-red-700"
+              data-testid="confirm-delete-btn"
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
