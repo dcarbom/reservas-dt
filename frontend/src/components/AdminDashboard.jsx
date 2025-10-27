@@ -134,7 +134,35 @@ const AdminDashboard = () => {
     navigate('/admin/login');
   };
 
-  const pendingReservations = reservations.filter(r => r.status === 'pending');
+  // Filter and sort reservations
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // Current reservations (future or today, any status)
+  const currentReservations = reservations
+    .filter(r => {
+      const resDate = parseISO(r.reservation_date);
+      return resDate >= today;
+    })
+    .sort((a, b) => {
+      const dateA = parseISO(a.reservation_date);
+      const dateB = parseISO(b.reservation_date);
+      return dateA - dateB; // Sort ascending (closest first)
+    });
+
+  // History (past approved reservations)
+  const historyReservations = reservations
+    .filter(r => {
+      const resDate = parseISO(r.reservation_date);
+      return resDate < today && r.status === 'approved';
+    })
+    .sort((a, b) => {
+      const dateA = parseISO(a.reservation_date);
+      const dateB = parseISO(b.reservation_date);
+      return dateB - dateA; // Sort descending (most recent first)
+    });
+
+  const pendingReservations = currentReservations.filter(r => r.status === 'pending');
   const approvedReservations = reservations.filter(r => r.status === 'approved');
   const rejectedReservations = reservations.filter(r => r.status === 'rejected');
 
