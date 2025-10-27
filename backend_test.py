@@ -147,8 +147,10 @@ class VenueBookingAPITester:
 
     def test_create_reservation(self):
         """Test creating a reservation"""
-        # Use tomorrow's date
-        tomorrow = (date.today() + timedelta(days=1)).strftime('%Y-%m-%d')
+        # Use a unique date based on current timestamp
+        import time
+        unique_days = int(time.time()) % 100 + 5  # Between 5-104 days from now
+        unique_date = (date.today() + timedelta(days=unique_days)).strftime('%Y-%m-%d')
         
         success, response = self.run_test(
             "Create reservation",
@@ -157,7 +159,7 @@ class VenueBookingAPITester:
             201,
             data={
                 "customer_name": "Test Customer",
-                "reservation_date": tomorrow
+                "reservation_date": unique_date
             }
         )
         
