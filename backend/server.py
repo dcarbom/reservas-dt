@@ -262,6 +262,20 @@ async def reject_reservation(reservation_id: str, admin: dict = Depends(get_curr
     
     return {"message": "Reservation rejected successfully"}
 
+@api_router.delete("/reservations/{reservation_id}")
+async def delete_reservation(reservation_id: str, admin: dict = Depends(get_current_admin)):
+    reservation = await db.reservations.find_one({"id": reservation_id}, {"_id": 0})
+    
+    if not reservation:
+        raise HTTPException(status_code=404, detail="Reservation not found")
+    
+    result = await db.reservations.delete_one({"id": reservation_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Reservation not found")
+    
+    return {"message": "Reservation deleted successfully"}
+
 @api_router.get("/")
 async def root():
     return {"message": "Booking System API"}
