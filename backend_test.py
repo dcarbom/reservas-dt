@@ -169,9 +169,12 @@ class VenueBookingAPITester:
 
     def test_create_duplicate_reservation(self):
         """Test creating duplicate reservation for same date"""
-        tomorrow = (date.today() + timedelta(days=1)).strftime('%Y-%m-%d')
+        # Use the same unique date logic
+        import time
+        unique_days = int(time.time()) % 100 + 5
+        unique_date = (date.today() + timedelta(days=unique_days)).strftime('%Y-%m-%d')
         
-        # This should fail since we already created one
+        # This should fail since we already created one for this date
         return self.run_test(
             "Create duplicate reservation",
             "POST",
@@ -179,7 +182,7 @@ class VenueBookingAPITester:
             400,
             data={
                 "customer_name": "Another Customer",
-                "reservation_date": tomorrow
+                "reservation_date": unique_date
             }
         )[0]
 
