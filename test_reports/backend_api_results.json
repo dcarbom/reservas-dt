@@ -1,8 +1,8 @@
 {
-  "timestamp": "2025-10-27T15:43:58.267633",
-  "total_tests": 15,
-  "passed_tests": 12,
-  "success_rate": "80.0%",
+  "timestamp": "2025-10-27T15:44:24.110266",
+  "total_tests": 14,
+  "passed_tests": 13,
+  "success_rate": "92.9%",
   "results": [
     {
       "test": "Root API endpoint",
@@ -41,8 +41,8 @@
     },
     {
       "test": "Create reservation",
-      "success": true,
-      "details": "Status: 201"
+      "success": false,
+      "details": "Status: 400 (Expected: 201) - This date is already occupied"
     },
     {
       "test": "Create duplicate reservation",
@@ -60,24 +60,19 @@
       "details": "Status: 200"
     },
     {
-      "test": "Approve reservation",
+      "test": "Create reservation for rejection test",
+      "success": true,
+      "details": "Status: 201"
+    },
+    {
+      "test": "Reject reservation",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "test": "Create reservation for rejection test",
-      "success": false,
-      "details": "Status: 400 (Expected: 201) - This date already has a pending reservation"
-    },
-    {
-      "test": "Reject reservation",
-      "success": false,
-      "details": "Could not create reservation for rejection test"
-    },
-    {
-      "test": "Create reservation (past date)",
-      "success": false,
-      "details": "Status: 400 (Expected: 201) - This date already has a pending reservation"
+      "test": "Create reservation (far future date)",
+      "success": true,
+      "details": "Status: 201"
     }
   ]
 }
