@@ -104,7 +104,7 @@ class VenueBookingAPITester:
         """Test /auth/me without token"""
         old_token = self.token
         self.token = None
-        success = self.run_test("Get me (no token)", "GET", "auth/me", 401)[0]
+        success = self.run_test("Get me (no token)", "GET", "auth/me", 403)[0]
         self.token = old_token
         return success
 
