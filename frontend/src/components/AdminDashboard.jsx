@@ -1,0 +1,325 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { API } from '@/App';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from 'sonner';
+import { LogOut, CheckCircle, XCircle, Clock, Mail, Settings, CalendarDays, User } from 'lucide-react';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
+
+const AdminDashboard = () => {
+  const [reservations, setReservations] = useState([]);
+  const [adminEmail, setAdminEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchReservations();
+    fetchAdminSettings();
+  }, []);
+
+  const fetchReservations = async () => {
+    try {
+      const token = localStorage.getItem('admin_token');
+      const response = await axios.get(`${API}/reservations`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setReservations(response.data);
+    } catch (error) {
+      if (error.response?.status === 401) {
+        toast.error('Sesión expirada');
+        handleLogout();
+      } else {
+        toast.error('Error al cargar reservas');
+      }
+    }
+  };
+
+  const fetchAdminSettings = async () => {
+    try {
+      const token = localStorage.getItem('admin_token');
+      const response = await axios.get(`${API}/admin/settings`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setAdminEmail(response.data.email || '');
+    } catch (error) {
+      console.error('Error fetching settings:', error);
+    }
+  };
+
+  const handleApprove = async (reservationId) => {
+    try {
+      const token = localStorage.getItem('admin_token');
+      await axios.put(`${API}/reservations/${reservationId}/approve`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Reserva aprobada');
+      fetchReservations();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Error al aprobar');
+    }
+  };
+
+  const handleReject = async (reservationId) => {
+    try {
+      const token = localStorage.getItem('admin_token');
+      await axios.put(`${API}/reservations/${reservationId}/reject`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Reserva rechazada');
+      fetchReservations();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Error al rechazar');
+    }
+  };
+
+  const handleUpdateEmail = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const token = localStorage.getItem('admin_token');
+      await axios.put(`${API}/admin/settings`, 
+        { email: adminEmail },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success('Email actualizado correctamente');
+    } catch (error) {
+      toast.error('Error al actualizar email');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('admin_token');
+    navigate('/admin/login');
+  };
+
+  const pendingReservations = reservations.filter(r => r.status === 'pending');
+  const approvedReservations = reservations.filter(r => r.status === 'approved');
+  const rejectedReservations = reservations.filter(r => r.status === 'rejected');
+
+  const ReservationCard = ({ reservation }) => {
+    const statusConfig = {
+      pending: { icon: Clock, color: 'text-yellow-700', bg: 'bg-yellow-50', border: 'border-yellow-200' },
+      approved: { icon: CheckCircle, color: 'text-green-700', bg: 'bg-green-50', border: 'border-green-200' },
+      rejected: { icon: XCircle, color: 'text-red-700', bg: 'bg-red-50', border: 'border-red-200' }
+    };
+
+    const config = statusConfig[reservation.status];
+    const StatusIcon = config.icon;
+
+    return (
+      <div className={`${config.bg} ${config.border} border-2 rounded-2xl p-4 mb-3 animate-slide-in`}>
+        <div className="flex items-start justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <div className={`${config.bg} p-2 rounded-xl`}>
+              <User className={`w-5 h-5 ${config.color}`} />
+            </div>
+            <div>
+              <h4 className="font-semibold text-gray-800">{reservation.customer_name}</h4>
+              <p className="text-sm text-gray-600">
+                {format(new Date(reservation.reservation_date), "d 'de' MMMM, yyyy", { locale: es })}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <StatusIcon className={`w-5 h-5 ${config.color}`} />
+            <span className={`text-xs font-semibold uppercase ${config.color}`}>
+              {reservation.status === 'pending' ? 'Pendiente' : 
+               reservation.status === 'approved' ? 'Aprobada' : 'Rechazada'}
+            </span>
+          </div>
+        </div>
+
+        {reservation.status === 'pending' && (
+          <div className="flex gap-2 mt-3">
+            <Button
+              onClick={() => handleApprove(reservation.id)}
+              className="flex-1 h-10 rounded-xl bg-green-600 hover:bg-green-700"
+              data-testid={`approve-btn-${reservation.id}`}
+            >
+              <CheckCircle className="w-4 h-4 mr-2" />
+              Aprobar
+            </Button>
+            <Button
+              onClick={() => handleReject(reservation.id)}
+              variant="outline"
+              className="flex-1 h-10 rounded-xl border-2 border-red-300 text-red-700 hover:bg-red-50"
+              data-testid={`reject-btn-${reservation.id}`}
+            >
+              <XCircle className="w-4 h-4 mr-2" />
+              Rechazar
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-6 px-4">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6 animate-fade-in">
+          <div>
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-800 heading">Panel Admin</h1>
+            <p className="text-gray-600 mt-1">Gestiona las reservas del local</p>
+          </div>
+          <Button
+            onClick={handleLogout}
+            variant="outline"
+            className="rounded-xl border-2"
+            data-testid="logout-btn"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Salir
+          </Button>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div className="glass-card rounded-2xl p-5 animate-fade-in">
+            <div className="flex items-center gap-3">
+              <div className="bg-yellow-100 p-3 rounded-xl">
+                <Clock className="w-6 h-6 text-yellow-700" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-gray-800">{pendingReservations.length}</p>
+                <p className="text-sm text-gray-600">Pendientes</p>
+              </div>
+            </div>
+          </div>
+          <div className="glass-card rounded-2xl p-5 animate-fade-in">
+            <div className="flex items-center gap-3">
+              <div className="bg-green-100 p-3 rounded-xl">
+                <CheckCircle className="w-6 h-6 text-green-700" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-gray-800">{approvedReservations.length}</p>
+                <p className="text-sm text-gray-600">Aprobadas</p>
+              </div>
+            </div>
+          </div>
+          <div className="glass-card rounded-2xl p-5 animate-fade-in">
+            <div className="flex items-center gap-3">
+              <div className="bg-red-100 p-3 rounded-xl">
+                <XCircle className="w-6 h-6 text-red-700" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-gray-800">{rejectedReservations.length}</p>
+                <p className="text-sm text-gray-600">Rechazadas</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="glass-card rounded-3xl p-6 animate-fade-in">
+          <Tabs defaultValue="pending" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 mb-6 bg-gray-100 p-1 rounded-xl">
+              <TabsTrigger value="pending" className="rounded-lg data-[state=active]:bg-white" data-testid="pending-tab">
+                Pendientes ({pendingReservations.length})
+              </TabsTrigger>
+              <TabsTrigger value="all" className="rounded-lg data-[state=active]:bg-white" data-testid="all-tab">
+                Todas ({reservations.length})
+              </TabsTrigger>
+              <TabsTrigger value="settings" className="rounded-lg data-[state=active]:bg-white" data-testid="settings-tab">
+                Configuración
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="pending" className="space-y-3">
+              {pendingReservations.length === 0 ? (
+                <div className="text-center py-12">
+                  <CalendarDays className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                  <p className="text-gray-500">No hay reservas pendientes</p>
+                </div>
+              ) : (
+                pendingReservations.map(reservation => (
+                  <ReservationCard key={reservation.id} reservation={reservation} />
+                ))
+              )}
+            </TabsContent>
+
+            <TabsContent value="all" className="space-y-3 max-h-[600px] overflow-y-auto">
+              {reservations.length === 0 ? (
+                <div className="text-center py-12">
+                  <CalendarDays className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                  <p className="text-gray-500">No hay reservas aún</p>
+                </div>
+              ) : (
+                reservations.map(reservation => (
+                  <ReservationCard key={reservation.id} reservation={reservation} />
+                ))
+              )}
+            </TabsContent>
+
+            <TabsContent value="settings">
+              <div className="max-w-md mx-auto">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="bg-indigo-100 p-3 rounded-xl">
+                    <Settings className="w-6 h-6 text-indigo-700" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-gray-800">Configuración</h3>
+                    <p className="text-sm text-gray-600">Actualiza tu email de contacto</p>
+                  </div>
+                </div>
+
+                <form onSubmit={handleUpdateEmail} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="email" className="text-sm font-semibold text-gray-700">
+                      Email de Notificaciones
+                    </Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                      <Input
+                        id="email"
+                        data-testid="admin-email-input"
+                        type="email"
+                        placeholder="admin@ejemplo.com"
+                        value={adminEmail}
+                        onChange={(e) => setAdminEmail(e.target.value)}
+                        className="pl-10 h-12 rounded-xl border-gray-300"
+                      />
+                    </div>
+                    <p className="text-xs text-gray-500">
+                      Este email se usará para recibir notificaciones de nuevas reservas (próximamente)
+                    </p>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full h-12 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
+                    data-testid="save-settings-btn"
+                  >
+                    {loading ? 'Guardando...' : 'Guardar Cambios'}
+                  </Button>
+                </form>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* Back to public view */}
+        <div className="text-center mt-6">
+          <a
+            href="/"
+            className="text-indigo-600 hover:text-indigo-800 font-medium text-sm transition-colors"
+          >
+            ← Ver calendario público
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminDashboard;
